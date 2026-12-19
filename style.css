@@ -1,0 +1,344 @@
+/* ==========================================================
+   SMART IV INFUSION MANAGEMENT PORTAL - style.css
+   This file controls how everything LOOKS (colours, spacing, layout).
+   Colours are stored in "variables" below so you can change them in one place.
+   ========================================================== */
+
+:root {
+  --teal: #0f8b8d;          /* main accent colour */
+  --teal-dark: #0b6b6d;     /* darker teal for hover */
+  --teal-soft: #e3f3f3;     /* very light teal for backgrounds */
+  --charcoal: #2b3035;      /* main text colour */
+  --muted: #64707a;         /* lighter grey text */
+  --bg: #f4f6f8;            /* page background */
+  --white: #ffffff;
+  --border: #dde3e8;
+  --ok: #1f8a4c;
+  --warn: #b7791f;
+  --alert: #c0392b;
+}
+
+/* Reset: remove default browser spacing so layout is predictable */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--charcoal);
+  line-height: 1.55;
+  font-size: 16px;
+}
+
+h1 { font-size: 1.7rem; margin-bottom: 14px; }
+h2 { font-size: 1.15rem; margin-bottom: 10px; }
+h3 { font-size: 1rem; margin: 16px 0 8px; }
+p  { margin-bottom: 10px; }
+code {
+  background: var(--teal-soft);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.92em;
+}
+
+.hidden { display: none !important; }
+.muted  { color: var(--muted); }
+.small-note { font-size: 0.85rem; color: var(--muted); margin: 8px 0 0; }
+
+/* ---------- Header and navigation ---------- */
+.site-header {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.header-inner {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 12px 20px 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  background: var(--teal);
+  color: var(--white);
+  font-weight: 700;
+  width: 40px; height: 40px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  letter-spacing: 1px;
+}
+.brand-title { font-weight: 700; font-size: 1.05rem; }
+.brand-sub { font-size: 0.78rem; color: var(--muted); }
+
+.main-nav {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;           /* lets the menu scroll sideways on small phones */
+}
+.nav-link {
+  padding: 10px 14px;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.92rem;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+}
+.nav-link:hover { color: var(--teal-dark); }
+.nav-link.active { color: var(--teal-dark); border-bottom-color: var(--teal); }
+
+/* Status pill (top right) */
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.status-loading { background: #eef1f4; color: var(--muted); }
+.status-ok      { background: #e4f5ec; color: var(--ok); border-color: #bfe3cf; }
+.status-sample  { background: #fdf3df; color: var(--warn); border-color: #f0dcae; }
+.status-error   { background: #fbe7e4; color: var(--alert); border-color: #f0c4be; }
+
+/* ---------- Page layout ---------- */
+.container { max-width: 1150px; margin: 0 auto; padding: 22px 20px 40px; }
+.page { display: none; }
+.page.active { display: block; }
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.hero {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--teal);
+  border-radius: 10px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+}
+.hero-note { color: var(--muted); font-size: 0.92rem; margin-bottom: 0; }
+
+/* ---------- Summary number cards ---------- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.stat-grid.three { grid-template-columns: repeat(3, 1fr); }
+.stat-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--teal);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.stat-value { font-size: 1.6rem; font-weight: 700; margin-top: 4px; }
+
+/* ---------- Flow diagram on the dashboard ---------- */
+.flow-diagram {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.flow-box {
+  border: 2px solid var(--teal);
+  background: var(--teal-soft);
+  border-radius: 8px;
+  padding: 8px 12px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.flow-box small { font-weight: 400; color: var(--muted); }
+.flow-box.future { border-style: dashed; background: var(--white); }
+.flow-arrow { color: var(--teal); font-size: 1.3rem; }
+.flow-arrow.future { color: var(--muted); }
+
+.nav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.nav-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  text-decoration: none;
+  color: var(--charcoal);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nav-card span { color: var(--muted); font-size: 0.88rem; }
+.nav-card:hover { border-color: var(--teal); }
+
+/* ---------- Buttons and forms ---------- */
+.btn {
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.btn-primary { background: var(--teal); color: var(--white); }
+.btn-primary:hover { background: var(--teal-dark); }
+.btn-light { background: var(--white); color: var(--charcoal); border-color: var(--border); }
+.btn-light:hover { border-color: var(--teal); }
+.btn-small { padding: 5px 12px; font-size: 0.85rem; }
+
+.search-form, .select-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 14px;
+  align-items: end;
+}
+.select-row { grid-template-columns: 1fr 1fr; }
+label { font-size: 0.85rem; font-weight: 600; color: var(--muted); display: block; }
+input[type="text"], select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 9px 11px;
+  font-size: 0.97rem;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--charcoal);
+}
+input:focus, select:focus { outline: 2px solid var(--teal); border-color: var(--teal); }
+.form-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.message { margin: 10px 0 0; font-weight: 600; min-height: 1.2em; }
+.message.error { color: var(--alert); }
+.message.good  { color: var(--ok); }
+
+/* ---------- Tables ---------- */
+.table-wrap { overflow-x: auto; }
+.table-wrap.short { max-height: 280px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th {
+  text-align: left;
+  background: #eef2f5;
+  color: var(--muted);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 9px 10px;
+  position: sticky;
+  top: 0;
+}
+td { padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+tr:hover td { background: #fafcfc; }
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.badge-ok      { background: #e4f5ec; color: var(--ok); }
+.badge-warn    { background: #fdf3df; color: var(--warn); }
+.badge-alert   { background: #fbe7e4; color: var(--alert); }
+.badge-neutral { background: #eef1f4; color: var(--muted); }
+
+/* ---------- Charts ---------- */
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.chart-box { position: relative; height: 300px; }
+.chart-box.small { height: 220px; }
+
+/* ---------- About page ---------- */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.formula {
+  background: var(--teal-soft);
+  border-left: 4px solid var(--teal);
+  padding: 8px 12px;
+  font-weight: 600;
+}
+.steps, .bullets { padding-left: 22px; }
+.steps li, .bullets li { margin-bottom: 7px; }
+.disclaimer { border-left: 6px solid var(--warn); }
+.code-block {
+  background: #f1f4f6;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.85rem;
+  overflow-x: auto;
+}
+
+/* ---------- Pop-up window ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 36, 42, 0.55);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 30px 14px;
+  overflow-y: auto;
+  z-index: 50;
+}
+.modal-card {
+  background: var(--white);
+  border-radius: 10px;
+  max-width: 760px;
+  width: 100%;
+  padding: 22px 24px;
+  position: relative;
+}
+.modal-close {
+  position: absolute;
+  top: 10px; right: 14px;
+  background: none;
+  border: none;
+  font-size: 1.8rem;
+  cursor: pointer;
+  color: var(--muted);
+}
+.detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; }
+.detail-item { background: #f4f7f9; border-radius: 6px; padding: 8px 10px; }
+.detail-item span { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+.detail-item strong { font-size: 1rem; }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+  padding: 18px 14px 30px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Phones and small screens ---------- */
+@media (max-width: 860px) {
+  .stat-grid, .stat-grid.three { grid-template-columns: repeat(2, 1fr); }
+  .chart-grid, .two-col, .nav-grid { grid-template-columns: 1fr; }
+  .search-form, .select-row { grid-template-columns: 1fr; }
+  .detail-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 520px) {
+  h1 { font-size: 1.4rem; }
+  .stat-value { font-size: 1.3rem; }
+  .header-inner { flex-direction: column; align-items: flex-start; }
+  .container { padding: 16px 12px 30px; }
+}

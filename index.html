@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart IV Infusion Management Portal</title>
+  <!-- All the styling lives in style.css -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- =====================================================
+       TOP BAR: title, navigation and database status
+       ===================================================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark">IV</span>
+        <div>
+          <div class="brand-title">Smart IV Infusion Management Portal</div>
+          <div class="brand-sub">Biomedical Engineering &middot; Educational Prototype</div>
+        </div>
+      </div>
+      <!-- This small pill shows if data comes from Firebase or from built-in samples -->
+      <div id="source-pill" class="status-pill status-loading">Loading...</div>
+    </div>
+    <nav class="main-nav">
+      <a href="#home" class="nav-link" data-page="home">Dashboard</a>
+      <a href="#records" class="nav-link" data-page="records">Patient Records</a>
+      <a href="#reports" class="nav-link" data-page="reports">Reports &amp; Analytics</a>
+      <a href="#about" class="nav-link" data-page="about">About the Device</a>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- =====================================================
+         PAGE 1: HOME / DASHBOARD
+         ===================================================== -->
+    <section id="page-home" class="page">
+      <div class="hero">
+        <h1>Smart IV Infusion Management Portal</h1>
+        <p>
+          This portal is the <strong>record-keeping side</strong> of our Smart IV Monitoring project.
+          The Android app (made in MIT App Inventor) watches an infusion live.
+          This website stores and presents the <strong>patient records, session history, graphs and
+          reports</strong> afterwards.
+        </p>
+        <p class="hero-note">
+          All patients shown here are <strong>fictional demonstration records</strong>.
+          This is an educational prototype and not a clinical system.
+        </p>
+      </div>
+
+      <!-- Four summary numbers -->
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Demonstration patients</div>
+          <div class="stat-value" id="stat-patients">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Infusion sessions</div>
+          <div class="stat-value" id="stat-sessions">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total fluid delivered</div>
+          <div class="stat-value" id="stat-delivered">0 mL</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Average flow rate</div>
+          <div class="stat-value" id="stat-avgflow">0 mL/min</div>
+        </div>
+      </div>
+
+      <!-- System overview -->
+      <div class="card">
+        <h2>System overview</h2>
+        <div class="flow-diagram">
+          <div class="flow-box">YF-S201<br><small>flow sensor</small></div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box">ESP32<br><small>counts pulses</small></div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box">Bluetooth</div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box">Android app<br><small>live monitoring</small></div>
+          <div class="flow-arrow future">&#8674;</div>
+          <div class="flow-box future">Firebase<br><small>future step</small></div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box">This portal<br><small>records &amp; reports</small></div>
+        </div>
+        <p class="muted">
+          Solid boxes work today. The dashed box (Firebase upload from the app) is an optional future step:
+          the mobile app currently receives readings by Bluetooth and does <strong>not</strong> yet upload them.
+          The portal reads its records from a Firebase Realtime Database that holds demonstration data.
+        </p>
+      </div>
+
+      <!-- Database connection test -->
+      <div class="card">
+        <h2>Database connection</h2>
+        <p id="data-message" class="muted">Starting...</p>
+        <button id="btn-test" class="btn btn-primary" type="button">Test database connection / reload records</button>
+      </div>
+
+      <!-- Recent sessions -->
+      <div class="card">
+        <h2>Most recent sessions</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date &amp; time</th><th>Patient ID</th><th>Patient</th><th>Session ID</th>
+                <th>Total delivered</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recent-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Navigation cards -->
+      <div class="nav-grid">
+        <a class="nav-card" href="#records"><strong>Patient Records</strong><span>Search by Patient ID and name</span></a>
+        <a class="nav-card" href="#reports"><strong>Reports &amp; Analytics</strong><span>Graphs, comparison, Excel export</span></a>
+        <a class="nav-card" href="#about"><strong>About the Device</strong><span>How the hardware works</span></a>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PAGE 2: PATIENT RECORDS
+         ===================================================== -->
+    <section id="page-records" class="page">
+      <h1>Patient Records</h1>
+      <div class="card">
+        <h2>Find a patient record</h2>
+        <p class="muted">
+          Enter <strong>both</strong> the Patient ID and the patient name exactly as stored.
+          (Demo example: <code>P001</code> and <code>Ayesha Khan</code>.)
+        </p>
+        <form id="search-form" class="search-form" autocomplete="off">
+          <label>Patient ID
+            <input type="text" id="search-id" placeholder="e.g. P001">
+          </label>
+          <label>Patient name
+            <input type="text" id="search-name" placeholder="e.g. Ayesha Khan">
+          </label>
+          <div class="form-buttons">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <button type="button" id="btn-clear" class="btn btn-light">Clear</button>
+          </div>
+        </form>
+        <p id="search-message" class="message"></p>
+        <p class="small-note">
+          Note: this ID + name search is only a demonstration. It is <strong>not</strong> secure login.
+        </p>
+      </div>
+
+      <!-- Shown only after a successful search -->
+      <div id="result-area" class="card hidden">
+        <h2 id="result-title"></h2>
+        <p id="result-sub" class="muted"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Session ID</th><th>Date &amp; time</th><th>Starting volume</th>
+                <th>Total delivered</th><th>Average flow rate</th><th>Status</th><th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="sessions-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PAGE 3: REPORTS AND ANALYTICS
+         ===================================================== -->
+    <section id="page-reports" class="page">
+      <h1>Reports &amp; Analytics</h1>
+
+      <div class="card">
+        <h2>Choose data</h2>
+        <div class="select-row">
+          <label>Patient
+            <select id="report-patient"></select>
+          </label>
+          <label>Session (for the flow graph and readings)
+            <select id="report-session"></select>
+          </label>
+        </div>
+        <p id="report-message" class="message"></p>
+      </div>
+
+      <div class="stat-grid three">
+        <div class="stat-card">
+          <div class="stat-label">Sessions in selection</div>
+          <div class="stat-value" id="rep-sessions">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total fluid delivered</div>
+          <div class="stat-value" id="rep-total">0 mL</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Average flow rate</div>
+          <div class="stat-value" id="rep-avg">0 mL/min</div>
+        </div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="card">
+          <h2>Flow rate vs time (selected session)</h2>
+          <div class="chart-box"><canvas id="flowChart"></canvas></div>
+        </div>
+        <div class="card">
+          <h2>Session comparison</h2>
+          <div class="chart-box"><canvas id="compareChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Session summaries</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Patient</th><th>Session ID</th><th>Date &amp; time</th><th>Starting (mL)</th>
+                <th>Delivered (mL)</th><th>Avg flow (mL/min)</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="summary-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Historical readings (selected session)</h2>
+        <div class="table-wrap short">
+          <table>
+            <thead>
+              <tr><th>Time (s)</th><th>Flow rate (mL/min)</th><th>Cumulative delivered (mL)</th></tr>
+            </thead>
+            <tbody id="readings-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Export to Excel (CSV)</h2>
+        <p class="muted">
+          These buttons download <strong>.csv</strong> files. Double-click a downloaded file and it opens in Microsoft Excel.
+        </p>
+        <div class="form-buttons">
+          <button id="btn-export-summary" class="btn btn-primary" type="button">Export session summaries</button>
+          <button id="btn-export-readings" class="btn btn-primary" type="button">Export selected session readings</button>
+          <button id="btn-export-all" class="btn btn-light" type="button">Export all readings (all patients)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PAGE 4: ABOUT THE DEVICE
+         ===================================================== -->
+    <section id="page-about" class="page">
+      <h1>About the Device</h1>
+
+      <div class="card disclaimer">
+        <h2>Educational purpose and safety disclaimer</h2>
+        <p>
+          This project is an <strong>educational biomedical-engineering prototype</strong>.
+          It is <strong>not</strong> a clinically validated infusion device and must never be used to make
+          real patient-treatment decisions. All patient records on this website are fictional.
+        </p>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>ESP32 microcontroller</h2>
+          <p>
+            The ESP32-WROOM-32 is a small, low-cost computer chip with built-in Wi-Fi and Bluetooth.
+            In this project it is the "brain" of the device: it reads the pulses from the flow sensor,
+            does the calculations, and sends the results to the phone.
+          </p>
+        </div>
+        <div class="card">
+          <h2>YF-S201 flow sensor</h2>
+          <p>
+            Inside the sensor a small wheel (rotor) with a magnet spins when liquid flows through it.
+            A Hall-effect sensor detects the magnet and produces electrical pulses.
+            Faster flow gives faster spinning and more pulses per second.
+          </p>
+        </div>
+        <div class="card">
+          <h2>Bluetooth communication</h2>
+          <p>
+            The ESP32 sends one short line of text every second (flow rate and total volume) over
+            Bluetooth Classic to the Android app. The app was made with MIT App Inventor.
+            Bluetooth works directly between the two devices and does not need internet.
+          </p>
+        </div>
+        <div class="card">
+          <h2>Flow-rate measurement</h2>
+          <p>For the YF-S201, the datasheet gives this rule of thumb:</p>
+          <p class="formula">pulses per second (Hz) = 7.5 &times; flow rate (L/min)</p>
+          <p>
+            So the ESP32 counts pulses for one second, divides by 7.5 to get litres per minute,
+            and multiplies by 1000 to get mL/min.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Working principle (step by step)</h2>
+        <ol class="steps">
+          <li>Fluid flows through the sensor and spins its rotor.</li>
+          <li>The Hall sensor turns each rotation into electrical pulses.</li>
+          <li>The ESP32 counts the pulses every second and calculates the flow rate in mL/min.</li>
+          <li>It adds up flow &times; time to get the total volume delivered.</li>
+          <li>It sends a line such as <code>85.3,12.4</code> (flow, total) to the phone by Bluetooth.</li>
+          <li>The app shows the live readings, remaining volume, estimated time, graph and warnings.</li>
+          <li>Finished sessions can later be stored in Firebase, and this portal displays them as records and reports.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2>How records are stored (Firebase structure)</h2>
+        <pre class="code-block">patients
+  P001
+    name: "Ayesha Khan"
+    sessions
+      S1001
+        initialVolume: 500
+        totalDelivered: 492.6
+        averageFlowRate: 82.1
+        date: "2026-11-03 09:15"
+        status: "Completed"
+        readings
+          0: { t: 0,  flow: 80.4 }
+          1: { t: 30, flow: 83.0 }
+          ...</pre>
+      </div>
+
+      <div class="card">
+        <h2>System limitations</h2>
+        <ul class="bullets">
+          <li>The YF-S201 is designed for about 1 to 30 L/min. Real IV drips are far slower, so it can only demonstrate the idea, not measure a real drip accurately.</li>
+          <li>Typical accuracy of this sensor is only around &plusmn;10%, and it needs calibration for each setup.</li>
+          <li>The sensor signal can be 5 V while ESP32 pins are 3.3 V, so a voltage divider or level shifter is normally needed.</li>
+          <li>The Android app uses Bluetooth Classic, which App Inventor supports on Android phones only.</li>
+          <li>Warning limits in the app are demonstration values, not clinical limits.</li>
+          <li>The mobile app does not upload to Firebase yet. The records here are demonstration data.</li>
+          <li>Searching by ID and name is not real authentication, so no real patient data may be stored.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    Smart IV Infusion Management Portal &middot; Educational prototype &middot;
+    Fictional demonstration data only &middot; Not for clinical use
+  </footer>
+
+  <!-- =====================================================
+       POP-UP WINDOW: details of one session
+       ===================================================== -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <button id="modal-close" class="modal-close" type="button" aria-label="Close">&times;</button>
+      <h2 id="modal-title">Session details</h2>
+      <div id="modal-grid" class="detail-grid"></div>
+      <h3>Flow rate vs time</h3>
+      <div class="chart-box small"><canvas id="detailChart"></canvas></div>
+      <h3>Readings</h3>
+      <div class="table-wrap short">
+        <table>
+          <thead><tr><th>Time (s)</th><th>Flow rate (mL/min)</th><th>Cumulative (mL)</th></tr></thead>
+          <tbody id="modal-readings"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       LIBRARIES (loaded from the internet) and our own code
+       1) Chart.js draws the graphs
+       2) Firebase "app" + "database" talk to the Realtime Database
+       3) script.js is OUR code, it must be last
+       ===================================================== -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
